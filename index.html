@@ -180,6 +180,11 @@ button {
 
 .answer:active { background: #f9e9eb; }
 
+.answer.selected {
+  border-color: var(--pink);
+  background: #f9e9eb;
+}
+
 .answer.correct {
   border-color: #a9c9ae;
   background: #edf6ee;
@@ -227,7 +232,6 @@ button {
   color: #d99aaa;
   margin: 20px;
 }
-
 </style>
 </head>
 <body>
@@ -261,7 +265,10 @@ button {
       <div class="question" id="question"></div>
       <div class="answers" id="answers"></div>
       <div class="feedback" id="feedback"></div>
-      <button class="main-btn next-btn" id="next" onclick="nextQuestion()">
+      <button class="main-btn next-btn" id="submit" onclick="submitAnswer()" style="display:none;">
+        回答
+      </button>
+      <button class="main-btn next-btn" id="next" onclick="nextQuestion()" style="display:none;">
         NEXT ♡
       </button>
     </div>
@@ -305,32 +312,27 @@ const questions = [
   {
     question: "初めて出会った(会話した)場所は？",
     answers: ["学校", "ガブキチ", "高田のイオン", "居酒屋(もつ鍋)"],
-    correct: 0,
-    comment: "最初の思い出、覚えてるかな？♡"
+    correct: 1
   },
   {
     question: "プロポーズ記念日は？",
     answers: ["2025/12/4", "2025/8/4", "2024/8/4", "2026/8/4"],
-    correct: 1,
-    comment: "今度一緒に食べに行こうね！"
+    correct: 0
   },
   {
     question: "僕が好きな食べ物ランキング1位は？",
     answers: ["牛タン", "生牡蠣", "数の子", "豚汁"],
-    correct: 2,
-    comment: "あの旅行、楽しかったね♡"
+    correct: 1
   },
   {
     question: "僕が一番大切にしているものは？",
     answers: ["お金", "仕事", "あゆたん", "愛車"],
-    correct: 2,
-    comment: "これからも大切にしていきたいね。"
+    correct: 2
   },
   {
     question: "2人で行きたい場所は？（海外）",
     answers: ["韓国", "トルコ", "モルディブ", "グアム"],
-    correct: 3,
-    comment: "これからも一緒にたくさん楽しもう！♡"
+    correct: 1
   }
 ];
 
@@ -357,6 +359,7 @@ const finalMessage = `お誕生日おめでとう！！
 let current = 0;
 let score = 0;
 let answered = false;
+let selectedIndex = null;
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => {
@@ -375,6 +378,7 @@ function startQuiz() {
 
 function renderQuestion() {
   answered = false;
+  selectedIndex = null;
   const q = questions[current];
 
   document.getElementById('number').textContent =
@@ -385,6 +389,7 @@ function renderQuestion() {
 
   document.getElementById('question').textContent = q.question;
   document.getElementById('feedback').textContent = '';
+  document.getElementById('submit').style.display = 'none';
   document.getElementById('next').style.display = 'none';
 
   const answers = document.getElementById('answers');
@@ -401,26 +406,35 @@ function renderQuestion() {
 
 function selectAnswer(index, btn) {
   if (answered) return;
+
+  selectedIndex = index;
+  document.querySelectorAll('.answer').forEach(button => {
+    button.classList.remove('selected');
+  });
+  btn.classList.add('selected');
+  document.getElementById('submit').style.display = 'inline-block';
+}
+
+function submitAnswer() {
+  if (answered || selectedIndex === null) return;
   answered = true;
 
   const q = questions[current];
   const buttons = document.querySelectorAll('.answer');
+  buttons.forEach(button => button.disabled = true);
 
-  buttons.forEach(b => b.disabled = true);
-
-  if (index === q.correct) {
+  if (selectedIndex === q.correct) {
     score++;
-    btn.classList.add('correct');
-    document.getElementById('feedback').textContent =
-      '♡ 正解！ ♡\n' + q.comment;
+    buttons[selectedIndex].classList.add('correct');
+    document.getElementById('feedback').textContent = '正解！！';
   } else {
-    btn.classList.add('wrong');
+    buttons[selectedIndex].classList.add('wrong');
     buttons[q.correct].classList.add('correct');
     document.getElementById('feedback').textContent =
-      '惜しい！正解は「' + q.answers[q.correct] +
-      '」だよ♡\n' + q.comment;
+      '不正解😭\n正解は「' + q.answers[q.correct] + '」';
   }
 
+  document.getElementById('submit').style.display = 'none';
   document.getElementById('next').style.display = 'inline-block';
   document.getElementById('next').textContent =
     current === questions.length - 1 ? 'RESULT ♡' : 'NEXT ♡';
