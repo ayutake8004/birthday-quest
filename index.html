@@ -280,7 +280,7 @@ button {
     <div class="eyebrow">QUIZ COMPLETED</div>
     <div class="ornament">✧ ♡ ✧</div>
     <h2>Wonderful!</h2>
-    <p class="subtitle">最後まで挑戦してくれてありがとう♡</p>
+    <p class="subtitle">全問正解できたかな，，？</p>
     <div class="score" id="score"></div>
     <p id="result-text" class="subtitle"></p>
     <button class="main-btn" onclick="showFinal()">
@@ -458,7 +458,7 @@ function showResult() {
 
   document.getElementById('result-text').textContent =
     score === questions.length
-      ? 'パーフェクト！！さすがだね♡'
+      ? '全問正解できたかな，，？'
       : '最後までよく頑張りました♡';
 }
 
